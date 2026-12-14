@@ -250,7 +250,8 @@ static int otto_dsa_93xx_setup(struct dsa_switch *ds)
 	if (err)
 		return err;
 
-	priv->r->led_init(priv);
+	if (priv->r->led_init)
+		priv->r->led_init(priv);
 
 	otto_qos_setup(ds);
 
