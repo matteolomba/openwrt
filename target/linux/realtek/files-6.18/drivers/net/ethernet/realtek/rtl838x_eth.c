@@ -1218,12 +1218,10 @@ static struct sk_buff *rteth_create_skb(struct rteth_rx_info *rx, struct rteth_f
 		skb_dst_set_noref(skb, &md_dst->dst);
 	}
 
-	if (dev->features & NETIF_F_RXCSUM) {
-		if (tag.crc_error)
-			skb_checksum_none_assert(skb);
-		else
-			skb->ip_summed = CHECKSUM_UNNECESSARY;
-	}
+	/* The switch tag carries no L4 checksum status: crc_error is the
+	 * Ethernet FCS check, not the IP/TCP/UDP checksum. Leave ip_summed at
+	 * CHECKSUM_NONE so the stack verifies it.
+	 */
 
 	return skb;
 }
@@ -1817,8 +1815,7 @@ static int rteth_probe(struct platform_device *pdev)
 	dev->ethtool_ops = &rteth_ethtool_ops;
 	dev->min_mtu = ETH_ZLEN;
 	dev->max_mtu = ctrl->cfg->max_mtu;
-	dev->features = NETIF_F_RXCSUM;
-	dev->hw_features = NETIF_F_RXCSUM;
+	/* No NETIF_F_RXCSUM: the hardware does not report the L4 checksum. */
 	dev->netdev_ops = &rteth_netdev_ops;
 
 	/* Obtain device IRQ number */
